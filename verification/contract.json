@@ -1,0 +1,8 @@
+{
+  "scope": "纯 K JPEG 码流解析器，校验 SOI/SOF0/SOF2/EOI 标记、8/12 位精度、1/3/4 通道及画布尺寸上限，拒绝截断或超限帧。",
+  "domain": "精度、宽高、通道数、渐进模式与截断标志共 64 组 JPEG 码流验证。",
+  "mutant": [
+    "    if width <= 0 || height <= 0 || width > 16384 || height > 16384 {",
+    "    if width < 0 || height <= 0 || width > 16384 || height > 16384 {"
+  ]
+}
