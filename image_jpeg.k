@@ -1,7 +1,7 @@
 namespace image_jpeg;
 
 import std;
-import .internal.core;
+import .internal.image_jpeg_core;
 
 struct JpegInfo {
     ok:          bool = false,
@@ -26,7 +26,7 @@ fn jpeg_diagnostic(rc: i64) -> const u8[:] {
 }
 
 fn encode_header_fixture(width: i64, height: i64, precision: i64, comps: i64, progressive: bool, include_eoi: bool) -> u8[>..] {
-    return core::build_jpeg_frame(width, height, precision, comps, progressive, include_eoi);
+    return image_jpeg_core::build_jpeg_frame(width, height, precision, comps, progressive, include_eoi);
 }
 
 fn decode_jpeg(data: const u8[:]) -> JpegInfo {
@@ -55,7 +55,7 @@ fn decode_jpeg(data: const u8[:]) -> JpegInfo {
         if pos + 2 > data.len {
             return JpegInfo { ok: false, rc: 2, .. };
         }
-        let seg_len = core::u16_be(data, pos);
+        let seg_len = image_jpeg_core::u16_be(data, pos);
         if seg_len < 2 || pos + seg_len > data.len {
             return JpegInfo { ok: false, rc: 2, .. };
         }
@@ -64,8 +64,8 @@ fn decode_jpeg(data: const u8[:]) -> JpegInfo {
                 return JpegInfo { ok: false, rc: 2, .. };
             }
             precision = data[pos + 2] as i64;
-            height = core::u16_be(data, pos + 3);
-            width = core::u16_be(data, pos + 5);
+            height = image_jpeg_core::u16_be(data, pos + 3);
+            width = image_jpeg_core::u16_be(data, pos + 5);
             comps = data[pos + 7] as i64;
             progressive = marker == 194;
             found_sof = true;
@@ -76,7 +76,7 @@ fn decode_jpeg(data: const u8[:]) -> JpegInfo {
     if !found_sof {
         return JpegInfo { ok: false, rc: 2, .. };
     }
-    if !core::valid_precision(precision) || !core::valid_components(comps) {
+    if !image_jpeg_core::valid_precision(precision) || !image_jpeg_core::valid_components(comps) {
         return JpegInfo { ok: false, rc: 3, .. };
     }
     if width <= 0 || height <= 0 || width > 16384 || height > 16384 {

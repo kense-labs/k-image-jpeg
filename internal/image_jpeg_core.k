@@ -1,4 +1,4 @@
-namespace core;
+namespace image_jpeg_core;
 
 import std;
 
