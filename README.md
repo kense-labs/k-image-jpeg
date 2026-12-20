@@ -1,6 +1,6 @@
 # k-image-jpeg
 
-K1403 · 照片压缩 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K1403 · 照片压缩 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 纯 K JPEG 码流解析器，校验 SOI/SOF0/SOF2/EOI 标记、8/12 位精度、1/3/4 通道及画布尺寸上限，拒绝截断或超限帧。
 
@@ -11,7 +11,7 @@ K1403 · 照片压缩 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import image_jpeg;`：
 
 ```sh
-k add kense-labs/k-image-jpeg --version "^0.1.0"
+k add kense-labs/k-image-jpeg --version "^0.1.1"
 k lock
 k audit
 ```
