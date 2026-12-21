@@ -15,7 +15,7 @@ struct JpegInfo {
     pixel_bytes: i64  = 0,
 }
 
-fn jpeg_diagnostic(rc: i64) -> const u8[:] {
+inline fn jpeg_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid_soi_marker"; }
     if rc == 2 { return "truncated_or_missing_sof"; }
@@ -25,11 +25,11 @@ fn jpeg_diagnostic(rc: i64) -> const u8[:] {
     return "unknown_error";
 }
 
-fn encode_header_fixture(width: i64, height: i64, precision: i64, comps: i64, progressive: bool, include_eoi: bool) -> u8[>..] {
+inline fn encode_header_fixture(width: i64, height: i64, precision: i64, comps: i64, progressive: bool, include_eoi: bool) -> u8[>..] {
     return image_jpeg_core::build_jpeg_frame(width, height, precision, comps, progressive, include_eoi);
 }
 
-fn decode_jpeg(data: const u8[:]) -> JpegInfo {
+inline fn decode_jpeg(data: const u8[:]) -> JpegInfo {
     if data.len < 4 || data[0] != 255 || data[1] != 216 {
         return JpegInfo { ok: false, rc: 1, .. };
     }
@@ -42,11 +42,12 @@ fn decode_jpeg(data: const u8[:]) -> JpegInfo {
     var comps:     i64 = 0;
     var progressive = false;
 
-    while pos + 1 < data.len {
+    while pos >= 0 && pos < data.len && pos + 1 < data.len {
+        let p1 = pos + 1;
         if data[pos] != 255 {
             return JpegInfo { ok: false, rc: 2, .. };
         }
-        let marker = data[pos + 1] as i64;
+        let marker = (if p1 >= 0 && p1 < data.len { data[p1] } else { 0 }) as i64;
         pos += 2;
         if marker == 217 {
             found_eoi = true;
@@ -63,10 +64,12 @@ fn decode_jpeg(data: const u8[:]) -> JpegInfo {
             if seg_len < 8 {
                 return JpegInfo { ok: false, rc: 2, .. };
             }
-            precision = data[pos + 2] as i64;
+            let p2 = pos + 2;
+            let p7 = pos + 7;
+            precision = (if p2 >= 0 && p2 < data.len { data[p2] } else { 0 }) as i64;
             height = image_jpeg_core::u16_be(data, pos + 3);
             width = image_jpeg_core::u16_be(data, pos + 5);
-            comps = data[pos + 7] as i64;
+            comps = (if p7 >= 0 && p7 < data.len { data[p7] } else { 0 }) as i64;
             progressive = marker == 194;
             found_sof = true;
         }
